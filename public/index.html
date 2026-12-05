@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KHTN8 AI Tutor — Trợ lý Hóa học lớp 8 (CTST)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/css/style.min.css?v=3" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <!-- Lớp phủ khi mở ngăn kéo sidebar trên điện thoại -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar trái dạng thẻ nổi giống layout tham khảo -->
+    <aside id="sidebar" class="sidebar" aria-label="Lịch sử trò chuyện">
+      <div class="sidebar-top">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="7" r="4" stroke="#E84C88" stroke-width="2" />
+              <circle cx="12" cy="17" r="4" stroke="#FF6FA5" stroke-width="2" />
+              <circle cx="7" cy="12" r="4" stroke="#FF6FA5" stroke-width="2" />
+              <circle cx="17" cy="12" r="4" stroke="#E84C88" stroke-width="2" />
+            </svg>
+          </span>
+          <span class="brand-name">KHTN8 AI</span>
+        </div>
+        <button id="toggle-sidebar-btn" class="sidebar-collapse-btn" type="button" title="Thu gọn / Đóng thanh bên" aria-label="Đóng thanh bên">
+          ◫
+        </button>
+      </div>
+
+      <button id="new-chat-btn" class="btn-new-chat" type="button">
+        <span class="plus-glyph">＋</span> Cuộc trò chuyện mới
+      </button>
+
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input
+          id="search-chats-input"
+          class="search-input"
+          type="search"
+          placeholder="Tìm kiếm trò chuyện..."
+          aria-label="Tìm kiếm trò chuyện"
+        />
+      </div>
+
+      <div class="sidebar-section-row">
+        <span class="sidebar-section-title">Tất cả trò chuyện</span>
+        <span id="save-status-badge" class="save-status-badge">Khách</span>
+      </div>
+
+      <!-- Thông báo chế độ Khách không lưu chat -->
+      <div id="guest-sidebar-notice" class="guest-notice">
+        <p>
+          Bạn đang ở <strong>chế độ Khách</strong>: chat bình thường nhưng lịch sử sẽ <strong>không được lưu</strong>.
+        </p>
+        <button id="sidebar-login-cta" class="btn-guest-login" type="button">
+          Đăng nhập để lưu chat
+        </button>
+      </div>
+
+      <nav id="history-list" class="history-list" aria-label="Danh sách cuộc trò chuyện"></nav>
+
+      <!-- Thẻ tài khoản ở đáy sidebar -->
+      <div class="user-card">
+        <div id="user-avatar" class="user-avatar" aria-hidden="true">K</div>
+        <div class="user-meta">
+          <div id="user-display-name" class="user-name">Khách</div>
+          <div id="user-subtext" class="user-sub">Không lưu trò chuyện</div>
+        </div>
+        <button id="auth-action-btn" class="user-auth-btn" type="button" title="Đăng nhập" aria-label="Đăng nhập hoặc đăng xuất">
+          ↪
+        </button>
+      </div>
+    </aside>
+
+    <!-- Khu vực nội dung chính (nền trắng + ánh hồng dịu) -->
+    <div id="main-area" class="main-area">
+      <!-- Thanh trên tối giản -->
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <button id="open-sidebar-btn" class="circle-icon-btn" type="button" aria-label="Mở thanh lịch sử">
+            ☰
+          </button>
+          <span class="top-pill-badge">🌸 KHTN 8 • CTST • 24,79 L/mol</span>
+        </div>
+
+        <div class="top-bar-right">
+          <button id="top-auth-pill" class="top-auth-pill" type="button">
+            👤 Đăng nhập
+          </button>
+          <button id="top-help-btn" class="circle-icon-btn mobile-help-btn" type="button" title="Hướng dẫn sử dụng" aria-label="Hướng dẫn sử dụng">
+            ?
+          </button>
+          <button id="top-new-chat-btn" class="circle-icon-btn" type="button" title="Cuộc trò chuyện mới" aria-label="Cuộc trò chuyện mới">
+            ＋
+          </button>
+        </div>
+      </header>
+
+      <!-- Vùng cuộn tin nhắn (khi có chat) hoặc Welcome Hero (khi mới mở) -->
+      <main id="chat-scroll" class="chat-scroll">
+        <!-- Trạng thái ban đầu giống ảnh mẫu -->
+        <section id="welcome-hero" class="welcome-hero">
+          <div class="glow-orb" aria-hidden="true"></div>
+          <p id="hero-greeting" class="hero-greeting">Chào em! 👋</p>
+          <h1 class="hero-headline">Hôm nay mình học bài Hóa nào?</h1>
+        </section>
+
+        <!-- Danh sách tin nhắn khi đã bắt đầu trò chuyện -->
+        <div id="messages-container" class="messages-container hidden" aria-live="polite"></div>
+
+        <!-- Thông báo lỗi thân thiện + nút thử lại -->
+        <div id="error-banner" class="error-banner hidden" role="alert">
+          <div class="error-text" id="error-text">Có lỗi xảy ra khi kết nối AI.</div>
+          <button id="retry-btn" class="btn-retry" type="button">🔄 Thử lại</button>
+        </div>
+      </main>
+
+      <!-- Khung nhập trung tâm (tự động hạ xuống đáy khi đã có tin nhắn) -->
+      <section id="composer-dock" class="composer-dock">
+        <!-- Quick chips gọn hiện khi đang chat -->
+        <div id="compact-quick-bar" class="compact-quick-bar hidden" aria-label="Gợi ý nhanh">
+          <button class="compact-chip" type="button" data-mode="pthh" data-prompt="Cân bằng PTHH: Al + H2SO4 -> Al2(SO4)3 + H2">⚖️ Cân bằng PTHH</button>
+          <button class="compact-chip" type="button" data-mode="tinh_toan" data-prompt="Tính số mol của 11,2 g Fe và thể tích của 0,5 mol khí CO2 ở điều kiện chuẩn (25 °C, 1 bar)">🧮 Tính số mol</button>
+          <button class="compact-chip" type="button" data-mode="tinh_toan" data-prompt="Hòa tan 0,5 mol NaOH vào nước thu được 250 mL dung dịch. Tính nồng độ mol CM của dung dịch.">💧 Nồng độ mol</button>
+          <button class="compact-chip" type="button" data-mode="auto" data-prompt="So sánh tính chất nhận biết Acid, Base và Muối theo chương trình KHTN 8">🧪 Acid – Base – Muối</button>
+          <button class="compact-chip" type="button" data-mode="mindmap" data-prompt="Tạo mind map tóm tắt bài 8 Acid (KHTN 8 CTST)">🗺️ Tạo mind map</button>
+          <button class="compact-chip" type="button" data-mode="auto" data-prompt="Giải thích bài 5: Định luật bảo toàn khối lượng và phương trình hóa học">📝 Giải thích bài 5</button>
+        </div>
+
+        <!-- Khung nhập có viền gradient hồng-trắng giống ảnh mẫu -->
+        <form id="chat-form" class="composer-card">
+          <textarea
+            id="chat-input"
+            class="chat-input"
+            rows="2"
+            maxlength="1000"
+            placeholder="Hỏi bất cứ bài Hóa 8 nào (VD: Cân bằng Fe + O2 -> Fe3O4)..."
+            aria-label="Nhập câu hỏi Hóa học KHTN 8"
+          ></textarea>
+          <div class="composer-toolbar">
+            <div class="composer-tools-left">
+              <button id="composer-new-btn" class="composer-plus-btn" type="button" title="Tạo cuộc trò chuyện mới" aria-label="Cuộc trò chuyện mới">
+                ＋
+              </button>
+              <label for="mode-select" class="sr-only">Chế độ trả lời</label>
+              <select id="mode-select" class="mode-pill-select" title="Chọn chế độ trả lời">
+                <option value="auto">✨ Tự động</option>
+                <option value="pthh">⚖️ Cân bằng PTHH</option>
+                <option value="tinh_toan">🧮 Tính toán</option>
+                <option value="mindmap">🗺️ Mind map</option>
+              </select>
+            </div>
+            <div class="composer-tools-right">
+              <span id="char-hint" class="char-hint"></span>
+              <button id="send-btn" class="btn-send-pill" type="submit" aria-label="Gửi câu hỏi">
+                ➤
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Lưới 3 cột thẻ Quick Boxes giống 3 thẻ dưới ô nhập trong ảnh mẫu -->
+        <div id="hero-quick-cards" class="hero-quick-cards" aria-label="Gợi ý bài học nhanh">
+          <button class="quick-card" type="button" data-mode="pthh" data-prompt="Cân bằng PTHH: Al + H2SO4 -> Al2(SO4)3 + H2">
+            <span class="quick-card-icon">⚖️</span>
+            <span class="quick-card-title">Cân bằng PTHH</span>
+            <span class="quick-card-desc">Cân bằng hệ số &amp; giải thích từng bước</span>
+          </button>
+          <button class="quick-card" type="button" data-mode="tinh_toan" data-prompt="Tính số mol của 11,2 g Fe và thể tích của 0,5 mol khí CO2 ở điều kiện chuẩn (25 °C, 1 bar)">
+            <span class="quick-card-icon">🧮</span>
+            <span class="quick-card-title">Tính số mol</span>
+            <span class="quick-card-desc">Tính n, m, thể tích khí (24,79 L/mol)</span>
+          </button>
+          <button class="quick-card" type="button" data-mode="tinh_toan" data-prompt="Hòa tan 0,5 mol NaOH vào nước thu được 250 mL dung dịch. Tính nồng độ mol CM của dung dịch.">
+            <span class="quick-card-icon">💧</span>
+            <span class="quick-card-title">Nồng độ mol</span>
+            <span class="quick-card-desc">Tính C<sub>M</sub>, C% dung dịch chính xác</span>
+          </button>
+          <button class="quick-card" type="button" data-mode="auto" data-prompt="So sánh tính chất nhận biết Acid, Base và Muối theo chương trình KHTN 8">
+            <span class="quick-card-icon">🧪</span>
+            <span class="quick-card-title">Acid – Base – Muối</span>
+            <span class="quick-card-desc">Nhận biết &amp; thang pH (Bài 8 → 11)</span>
+          </button>
+          <button class="quick-card" type="button" data-mode="mindmap" data-prompt="Tạo mind map tóm tắt bài 8 Acid (KHTN 8 CTST)">
+            <span class="quick-card-icon">🗺️</span>
+            <span class="quick-card-title">Tạo mind map</span>
+            <span class="quick-card-desc">Vẽ sơ đồ tư duy dễ học thuộc</span>
+          </button>
+          <button class="quick-card" type="button" data-mode="auto" data-prompt="Giải thích bài 5: Định luật bảo toàn khối lượng và phương trình hóa học">
+            <span class="quick-card-icon">📝</span>
+            <span class="quick-card-title">Giải thích bài 5</span>
+            <span class="quick-card-desc">Định luật bảo toàn khối lượng</span>
+          </button>
+        </div>
+
+        <p class="composer-disclaimer">AI có thể sai, hãy đối chiếu với sách giáo khoa.</p>
+      </section>
+
+      <!-- Nút hướng dẫn nhỏ ở góc phải dưới giống ảnh mẫu -->
+      <button id="help-fab" class="help-fab" type="button" title="Hướng dẫn &amp; lưu ý" aria-label="Hướng dẫn sử dụng">
+        ?
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Đăng nhập / Đăng ký -->
+  <div id="auth-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-backdrop" id="auth-modal-backdrop"></div>
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h3 id="auth-modal-title">🌸 Tài khoản học tập</h3>
+        <button id="auth-close-btn" class="circle-icon-btn" type="button" aria-label="Đóng">✕</button>
+      </div>
+      <div class="auth-body">
+        <div class="auth-tabs" role="tablist">
+          <button id="tab-login" class="auth-tab active" type="button" role="tab" aria-selected="true">Đăng nhập</button>
+          <button id="tab-register" class="auth-tab" type="button" role="tab" aria-selected="false">Đăng ký mới</button>
+        </div>
+
+        <p class="auth-hint">
+          Đăng nhập để <strong>lưu lại lịch sử trò chuyện</strong> theo tài khoản của em.
+          Nếu không đăng nhập, em vẫn chat ở <strong>chế độ Khách</strong> bình thường nhưng sẽ không lưu chat.
+        </p>
+
+        <form id="auth-form" class="auth-form">
+          <div class="form-field">
+            <label for="auth-email">Email</label>
+            <input id="auth-email" type="email" required maxlength="100" autocomplete="email" placeholder="vd: minhanh@gmail.com" />
+          </div>
+          <div id="auth-displayname-field" class="form-field hidden">
+            <label for="auth-displayname">Tên hiển thị</label>
+            <input id="auth-displayname" type="text" maxlength="32" placeholder="vd: Minh Anh" />
+          </div>
+          <div class="form-field">
+            <label for="auth-password">Mật khẩu</label>
+            <input id="auth-password" type="password" required minlength="4" autocomplete="current-password" placeholder="Ít nhất 4 ký tự" />
+          </div>
+
+          <div id="auth-error" class="auth-error hidden" role="alert"></div>
+
+          <button id="auth-submit-btn" class="btn-auth-submit" type="submit">Đăng nhập</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Hướng dẫn sử dụng -->
+  <div id="help-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+    <div class="modal-backdrop" id="help-modal-backdrop"></div>
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h3 id="help-modal-title">💡 Hướng dẫn KHTN8 AI Tutor</h3>
+        <button id="help-close-btn" class="circle-icon-btn" type="button" aria-label="Đóng">✕</button>
+      </div>
+      <div class="help-body">
+        <ul>
+          <li><strong>Phạm vi:</strong> Hóa học KHTN 8 (Chân trời sáng tạo, Bài 3 → Bài 11).</li>
+          <li><strong>Quy ước:</strong> Thể tích mol chất khí ở đkc (25 °C, 1 bar) là <strong>24,79 L/mol</strong>.</li>
+          <li><strong>Lưu trò chuyện:</strong> Đăng nhập để lưu, tìm kiếm, đổi tên và xem lại các đoạn chat cũ. Chế độ <strong>Khách</strong> không lưu lịch sử.</li>
+          <li><strong>Mind map:</strong> Chọn chế độ <em>Mind map</em> để vẽ sơ đồ tư duy, có nút Phóng to và Tải ảnh PNG.</li>
+        </ul>
+        <p class="disclaimer-box">⚠️ <em>AI có thể sai, hãy đối chiếu với sách giáo khoa.</em></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Phóng to Mind Map -->
+  <div id="mindmap-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">🗺️ Sơ đồ tư duy (Mind Map)</h3>
+        <div class="modal-actions">
+          <button id="zoom-out-btn" class="btn-tool" type="button" title="Thu nhỏ">－</button>
+          <button id="zoom-reset-btn" class="btn-tool" type="button" title="Mặc định">100%</button>
+          <button id="zoom-in-btn" class="btn-tool" type="button" title="Phóng to">＋</button>
+          <button id="modal-download-btn" class="btn-tool btn-tool-primary" type="button">⬇ Tải ảnh</button>
+          <button id="modal-close-btn" class="circle-icon-btn" type="button" aria-label="Đóng">✕</button>
+        </div>
+      </div>
+      <div id="modal-svg-stage" class="modal-svg-stage"></div>
+    </div>
+  </div>
+
+  <script src="/js/storage.min.js?v=3"></script>
+  <script src="/js/chat.min.js?v=3"></script>
+  <script src="/js/app.min.js?v=3"></script>
+</body>
+</html>
