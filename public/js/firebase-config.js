@@ -25,6 +25,11 @@
  * (tài khoản lưu trên trình duyệt hiện tại). Khi điền đủ apiKey, authDomain,
  * projectId và appId, web sẽ tự động kích hoạt Firebase Auth + Firestore.
  */
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js"
+
 window.FIREBASE_CONFIG = {
   apiKey: "AIzaSyClJ6UuF4ZXkssAkYlBrifOZtbYh599nRo",
   authDomain: "triple-tguil.firebaseapp.com",
@@ -34,3 +39,7 @@ window.FIREBASE_CONFIG = {
   appId: "1:556051573264:web:d7e90f5dd8e62b9840b895",
   measurementId: "G-0WETZKRMWF"
 };
+
+const app = initializeApp(firebaseConfig);
+export const auth = getAuth(app);
+export const db = getFirestore(app);
