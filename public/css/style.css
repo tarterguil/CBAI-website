@@ -1254,6 +1254,70 @@ textarea:focus-visible {
   margin-top: 2px;
 }
 
+.btn-auth-submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--pink-light);
+}
+
+.btn-google-login {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--pink-border);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-google-login:hover {
+  background: var(--bg-soft);
+}
+
+.btn-google-login span {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--pink-light);
+  color: var(--pink-dark);
+  font-weight: 700;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-provider-note {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--text-muted);
+}
+
 .help-body ul {
   margin: 0 0 12px;
   padding-left: 18px;

@@ -67,9 +67,10 @@ def run_content_suite() -> None:
         res = ask_tutor(question)
         cat = res["category"]
         ans = res["answer"]
+        ans_norm = ans.replace("↓", "").replace("↑", "").lower()
         assert cat == expected_cat, f"[{lesson} - Câu {idx}] Sai phân loại: mong đợi {expected_cat}, nhận {cat}"
         for tok in must_contain:
-            assert tok.lower() in ans.lower(), (
+            assert tok.lower() in ans_norm, (
                 f"[{lesson} - Câu {idx}] Thiếu '{tok}' trong câu trả lời:\n{ans}"
             )
         print(f"[PASS] ({idx:02d}/{len(CASES)}) {lesson} [{cat}]: {question[:55]}")

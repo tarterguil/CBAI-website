@@ -71,6 +71,9 @@
   const authPassword = document.getElementById("auth-password");
   const authError = document.getElementById("auth-error");
   const authSubmitBtn = document.getElementById("auth-submit-btn");
+  const googleAuthWrap = document.getElementById("google-auth-wrap");
+  const googleLoginBtn = document.getElementById("google-login-btn");
+  const authProviderNote = document.getElementById("auth-provider-note");
 
   // Modal Help
   const helpFab = document.getElementById("help-fab");
@@ -575,6 +578,13 @@
   function _openAuthModal() {
     _setAuthTab("login");
     authForm.reset();
+    const fbReady = Storage.isFirebaseConfigured();
+    if (googleAuthWrap) googleAuthWrap.classList.toggle("hidden", !fbReady);
+    if (authProviderNote) {
+      authProviderNote.textContent = fbReady
+        ? "🔥 Đang kết nối Firebase Auth & Cloud Firestore."
+        : "💾 Chưa điền cấu hình Firebase (public/js/firebase-config.js) — đang lưu cục bộ trên trình duyệt.";
+    }
     authModal.classList.remove("hidden");
     authEmail.focus();
   }
@@ -583,10 +593,10 @@
     authModal.classList.add("hidden");
   }
 
-  function _handleAuthTrigger() {
+  async function _handleAuthTrigger() {
     if (isSending) return;
     if (Storage.isLoggedIn()) {
-      Storage.logout();
+      await Storage.logout();
       activeConv = null;
       _renderAuthUI();
       _renderMessages();
@@ -650,24 +660,7 @@
   authCloseBtn.addEventListener("click", _closeAuthModal);
   authModalBackdrop.addEventListener("click", _closeAuthModal);
 
-  authForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    authError.classList.add("hidden");
-    const email = authEmail.value;
-    const p = authPassword.value;
-    const d = authDisplayName.value;
-
-    const res =
-      authMode === "register"
-        ? await Storage.register(email, d, p)
-        : await Storage.login(email, p);
-
-    if (!res.ok) {
-      authError.textContent = res.error;
-      authError.classList.remove("hidden");
-      return;
-    }
-
+  function _applyLoggedInSession() {
     _closeAuthModal();
     const savedId = Storage.getActiveId();
     activeConv = Storage.getConversation(savedId) || Storage.listConversations()[0] || null;
@@ -675,7 +668,45 @@
     _renderAuthUI();
     _renderMessages();
     _renderHistorySidebar();
+  }
+
+  authForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    authError.classList.add("hidden");
+    const email = authEmail.value;
+    const p = authPassword.value;
+    const d = authDisplayName.value;
+
+    authSubmitBtn.disabled = true;
+    const res =
+      authMode === "register"
+        ? await Storage.register(email, d, p)
+        : await Storage.login(email, p);
+    authSubmitBtn.disabled = false;
+
+    if (!res.ok) {
+      authError.textContent = res.error;
+      authError.classList.remove("hidden");
+      return;
+    }
+
+    _applyLoggedInSession();
   });
+
+  if (googleLoginBtn) {
+    googleLoginBtn.addEventListener("click", async () => {
+      authError.classList.add("hidden");
+      googleLoginBtn.disabled = true;
+      const res = await Storage.loginWithGoogle();
+      googleLoginBtn.disabled = false;
+      if (!res.ok) {
+        authError.textContent = res.error;
+        authError.classList.remove("hidden");
+        return;
+      }
+      _applyLoggedInSession();
+    });
+  }
 
   chatInput.addEventListener("input", _autoResizeInput);
   chatInput.addEventListener("keydown", (e) => {
@@ -739,20 +770,20 @@
     });
   });
 
-  // Khởi tạo giao diện ban đầu:
-  // - Đã đăng nhập -> khôi phục đoạn chat đã lưu
-  // - Khách -> luôn bắt đầu sạch sẽ (không lưu lịch sử)
+  // Khởi tạo giao diện ban đầu qua initAuth (hỗ trợ cả Firebase Auth lẫn cục bộ)
   function init() {
-    if (Storage.isLoggedIn()) {
-      const savedId = Storage.getActiveId();
-      activeConv = Storage.getConversation(savedId) || Storage.listConversations()[0] || null;
-      if (activeConv) Storage.setActiveId(activeConv.id);
-    } else {
-      activeConv = null;
-    }
-    _renderAuthUI();
-    _renderMessages();
-    _renderHistorySidebar();
+    Storage.initAuth(() => {
+      if (Storage.isLoggedIn()) {
+        const savedId = Storage.getActiveId();
+        activeConv = Storage.getConversation(savedId) || Storage.listConversations()[0] || null;
+        if (activeConv) Storage.setActiveId(activeConv.id);
+      } else {
+        activeConv = null;
+      }
+      _renderAuthUI();
+      _renderMessages();
+      _renderHistorySidebar();
+    });
   }
 
   init();

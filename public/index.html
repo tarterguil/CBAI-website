@@ -10,7 +10,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="/css/style.min.css?v=3" />
+  <link rel="stylesheet" href="/css/style.min.css?v=4" />
 </head>
 <body>
   <div id="app-shell" class="app-shell">
@@ -249,6 +249,15 @@
 
           <button id="auth-submit-btn" class="btn-auth-submit" type="submit">Đăng nhập</button>
         </form>
+
+        <div id="google-auth-wrap" class="hidden">
+          <div class="auth-divider"><span>hoặc</span></div>
+          <button id="google-login-btn" class="btn-google-login" type="button">
+            <span>G</span> Tiếp tục với Google
+          </button>
+        </div>
+
+        <p id="auth-provider-note" class="auth-provider-note"></p>
       </div>
     </div>
   </div>
@@ -291,8 +300,9 @@
     </div>
   </div>
 
-  <script src="/js/storage.min.js?v=3"></script>
-  <script src="/js/chat.min.js?v=3"></script>
-  <script src="/js/app.min.js?v=3"></script>
+  <script src="/js/firebase-config.js?v=4"></script>
+  <script src="/js/storage.min.js?v=4"></script>
+  <script src="/js/chat.min.js?v=4"></script>
+  <script src="/js/app.min.js?v=4"></script>
 </body>
 </html>
